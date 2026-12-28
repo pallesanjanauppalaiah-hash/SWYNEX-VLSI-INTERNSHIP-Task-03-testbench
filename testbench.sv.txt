@@ -1,0 +1,111 @@
+`timescale 1ns/1ps
+
+module testbench;
+
+reg reset;
+reg enable;
+reg input_a;
+reg input_b;
+
+wire output_y;
+
+integer i;
+integer errors;
+
+reg [4:0] test_data [0:15];
+
+controller dut (
+    .reset(reset),
+    .enable(enable),
+    .input_a(input_a),
+    .input_b(input_b),
+    .output_y(output_y)
+);
+
+initial begin
+
+    errors = 0;
+
+    // Practice data: 16 test cases
+    test_data[0]  = 5'b00000;
+    test_data[1]  = 5'b00010;
+    test_data[2]  = 5'b00100;
+    test_data[3]  = 5'b00110;
+    test_data[4]  = 5'b01000;
+    test_data[5]  = 5'b01010;
+    test_data[6]  = 5'b01100;
+    test_data[7]  = 5'b00111;
+    test_data[8]  = 5'b10000;
+    test_data[9]  = 5'b10010;
+    test_data[10] = 5'b10100;
+    test_data[11] = 5'b10110;
+    test_data[12] = 5'b11000;
+    test_data[13] = 5'b11010;
+    test_data[14] = 5'b11100;
+    test_data[15] = 5'b11110;
+
+    $display("TASK 03 TESTBENCH");
+    $display("Case | Expected | Observed | Status");
+
+    for (i = 0; i < 16; i = i + 1) begin
+
+        {reset, enable, input_a, input_b} =
+            test_data[i][3:0];
+
+        #10;
+
+        if (i == 7) begin
+            if (output_y === 1'b1) begin
+                $display("T08 | 1 | %b | PASS", output_y);
+            end
+            else begin
+                $display("T08 | 1 | %b | FAIL", output_y);
+                errors = errors + 1;
+            end
+        end
+        else begin
+            if (output_y === 1'b0) begin
+                $display("T%0d | 0 | %b | PASS", i+1, output_y);
+            end
+            else begin
+                $display("T%0d | 0 | %b | FAIL", i+1, output_y);
+                errors = errors + 1;
+            end
+        end
+    end
+
+    // Validation case 2: Missing input
+    reset = 0;
+    enable = 1;
+    input_a = 1'bx;
+    input_b = 1;
+    #10;
+
+    if (output_y === 1'bx)
+        $display("Missing input | X | %b | PASS", output_y);
+    else begin
+        $display("Missing input | X | %b | FAIL", output_y);
+        errors = errors + 1;
+    end
+
+    // Validation case 3: Reset constraint
+    reset = 1;
+    enable = 1;
+    input_a = 1;
+    input_b = 1;
+    #10;
+
+    if (output_y === 1'b0)
+        $display("Reset constraint | 0 | %b | PASS", output_y);
+    else begin
+        $display("Reset constraint | 0 | %b | FAIL", output_y);
+        errors = errors + 1;
+    end
+
+    $display("Total errors = %0d", errors);
+
+    $finish;
+
+end
+
+endmodule
